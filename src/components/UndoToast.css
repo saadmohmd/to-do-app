@@ -1,0 +1,102 @@
+/* Undo Toast Styles */
+
+.undo-toast {
+    position: fixed;
+    bottom: var(--space-6);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text-primary);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    z-index: 100;
+    min-width: 320px;
+    max-width: calc(100vw - var(--space-8));
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+.undo-toast__content {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+}
+
+.undo-toast__message {
+    flex: 1;
+    font-size: var(--font-size-sm);
+    color: white;
+}
+
+.undo-toast__message strong {
+    font-weight: 500;
+}
+
+.undo-toast__button {
+    padding: var(--space-1) var(--space-3);
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: white;
+    cursor: pointer;
+    transition: background var(--transition-fast);
+}
+
+.undo-toast__button:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.undo-toast__close {
+    padding: var(--space-1);
+    width: 1.5rem;
+    height: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-lg);
+    color: rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.undo-toast__close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+}
+
+.undo-toast__progress {
+    height: 3px;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.undo-toast__progress-bar {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.05s linear;
+}
+
+/* Mobile adjustments */
+@media (max-width: 640px) {
+    .undo-toast {
+        bottom: var(--space-20);
+        min-width: auto;
+        width: calc(100vw - var(--space-8));
+    }
+}

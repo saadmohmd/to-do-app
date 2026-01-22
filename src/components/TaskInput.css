@@ -1,0 +1,164 @@
+/* Task Input Styles */
+
+.task-input {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: box-shadow var(--transition-fast);
+}
+
+.task-input:focus-within {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.task-input__main {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4);
+}
+
+.task-input__icon {
+    font-size: var(--font-size-xl);
+    color: var(--text-muted);
+    font-weight: 300;
+    width: 1.5rem;
+    text-align: center;
+}
+
+.task-input__field {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: var(--font-size-base);
+    color: var(--text-primary);
+    outline: none;
+}
+
+.task-input__field::placeholder {
+    color: var(--text-muted);
+}
+
+.task-input__options {
+    border-top: 1px solid var(--border);
+    padding: var(--space-4);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    background: var(--bg-primary);
+}
+
+.task-input__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.task-input__label {
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.task-input__buttons {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.task-input__priority {
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    text-transform: capitalize;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.task-input__priority:hover {
+    border-color: var(--text-muted);
+}
+
+.task-input__priority--active.task-input__priority--high {
+    background: var(--priority-high);
+    border-color: var(--priority-high);
+    color: white;
+}
+
+.task-input__priority--active.task-input__priority--medium {
+    background: var(--priority-medium);
+    border-color: var(--priority-medium);
+    color: white;
+}
+
+.task-input__priority--active.task-input__priority--low {
+    background: var(--priority-low);
+    border-color: var(--priority-low);
+    color: white;
+}
+
+.task-input__date {
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+    font-size: var(--font-size-sm);
+    font-family: inherit;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.task-input__date:focus {
+    outline: none;
+    border-color: var(--border-focus);
+}
+
+.task-input__tag {
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.task-input__tag:hover {
+    border-color: var(--text-muted);
+}
+
+.task-input__tag--active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+}
+
+.task-input__submit {
+    margin-left: auto;
+    padding: var(--space-2) var(--space-4);
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: white;
+    cursor: pointer;
+    transition: background var(--transition-fast);
+}
+
+.task-input__submit:hover {
+    background: var(--accent-hover);
+}
+
+.task-input__submit:active {
+    transform: scale(0.98);
+}
