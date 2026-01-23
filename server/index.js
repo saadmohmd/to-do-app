@@ -21,6 +21,24 @@ mongoose.connect(MONGODB_URI)
 
 // API Routes
 
+// Status check for deployment verification
+app.get('/api/status', (req, res) => {
+    res.json({ status: 'ok', version: '1.0.3', timestamp: new Date() });
+});
+
+// Delete all tasks (Keep this above /api/tasks/:id to avoid parameter conflicts)
+app.post('/api/tasks/clear-all', async (req, res) => {
+    try {
+        console.log('Received request to clear all tasks');
+        await Task.deleteMany({});
+        console.log('Successfully cleared all tasks from database');
+        res.json({ message: 'All tasks deleted successfully' });
+    } catch (err) {
+        console.error('Error clearing tasks:', err);
+        res.status(500).json({ message: err.message });
+    }
+});
+
 // Get all tasks
 app.get('/api/tasks', async (req, res) => {
     try {
@@ -67,16 +85,6 @@ app.patch('/api/tasks/:id', async (req, res) => {
         res.json(updatedTask);
     } catch (err) {
         res.status(400).json({ message: err.message });
-    }
-});
-
-// Delete all tasks
-app.post('/api/tasks/clear-all', async (req, res) => {
-    try {
-        await Task.deleteMany({});
-        res.json({ message: 'All tasks deleted' });
-    } catch (err) {
-        res.status(500).json({ message: err.message });
     }
 });
 
