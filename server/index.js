@@ -94,5 +94,5 @@ app.delete('/api/tasks/:id', async (req, res) => {
 });
 
 app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
+    console.log(`Server v1.0.1 (Clear All implemented) running on port ${PORT}`);
 });

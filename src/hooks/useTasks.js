@@ -184,10 +184,17 @@ export function useTasks() {
         if (!window.confirm('Are you sure you want to clear all tasks?')) return;
 
         try {
-            await fetch(`${API_URL}/tasks`, { method: 'DELETE' });
-            setTasks([]);
+            const response = await fetch(`${API_URL}/tasks`, { method: 'DELETE' });
+            if (response.ok) {
+                setTasks([]);
+            } else {
+                const errorData = await response.json().catch(() => ({}));
+                console.error('Failed to clear tasks:', errorData.message || response.statusText);
+                alert('Failed to clear tasks. Please try again in a moment.');
+            }
         } catch (error) {
             console.error('Error clearing tasks:', error);
+            alert('An error occurred while clearing tasks.');
         }
     }, []);
 
