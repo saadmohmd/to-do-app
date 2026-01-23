@@ -15,9 +15,16 @@ export function useTasks() {
     const [deletedTask, setDeletedTask] = useState(null);
     const undoTimeoutRef = useRef(null);
 
-    // Fetch tasks on mount
+    // Fetch tasks on mount and setup polling
     useEffect(() => {
         fetchTasks();
+
+        // Poll for updates every 5 seconds
+        const pollInterval = setInterval(fetchTasks, 5000);
+
+        return () => {
+            clearInterval(pollInterval);
+        };
     }, []);
 
     const fetchTasks = async () => {
