@@ -70,6 +70,16 @@ app.patch('/api/tasks/:id', async (req, res) => {
     }
 });
 
+// Delete all tasks
+app.delete('/api/tasks', async (req, res) => {
+    try {
+        await Task.deleteMany({});
+        res.json({ message: 'All tasks deleted' });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
 // Delete a task
 app.delete('/api/tasks/:id', async (req, res) => {
     try {
@@ -78,16 +88,6 @@ app.delete('/api/tasks/:id', async (req, res) => {
 
         await task.deleteOne();
         res.json({ message: 'Task deleted' });
-    } catch (err) {
-        res.status(500).json({ message: err.message });
-    }
-});
-
-// Delete all tasks
-app.delete('/api/tasks', async (req, res) => {
-    try {
-        await Task.deleteMany({});
-        res.json({ message: 'All tasks deleted' });
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
