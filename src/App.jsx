@@ -105,9 +105,11 @@ function App() {
   });
 
   // Handlers
-  const handleAddTask = useCallback((taskData) => {
-    const newTask = addTask(taskData);
-    setSelectedTaskId(newTask.id);
+  const handleAddTask = useCallback(async (taskData) => {
+    const newTask = await addTask(taskData);
+    if (newTask) {
+      setSelectedTaskId(newTask.id);
+    }
   }, [addTask]);
 
   return (

@@ -7,13 +7,30 @@ const STORAGE_KEY = 'todo-app-tasks';
 const UNDO_TIMEOUT = 5000; // 5 seconds for undo
 
 /**
- * Custom hook for task management with persistence and undo
+ * Custom hook for task management with backend persistence and undo
  * @returns {Object} Task state and operations
  */
 export function useTasks() {
-    const [tasks, setTasks] = useLocalStorage(STORAGE_KEY, []);
+    const [tasks, setTasks] = useState([]);
     const [deletedTask, setDeletedTask] = useState(null);
     const undoTimeoutRef = useRef(null);
+
+    // Fetch tasks on mount
+    useEffect(() => {
+        fetchTasks();
+    }, []);
+
+    const fetchTasks = async () => {
+        try {
+            const response = await fetch('/api/tasks');
+            const data = await response.json();
+            // Map MongoDB _id to id for frontend compatibility
+            const mappedTasks = data.map(task => ({ ...task, id: task._id }));
+            setTasks(mappedTasks);
+        } catch (error) {
+            console.error('Error fetching tasks:', error);
+        }
+    };
 
     // Clear undo timeout on unmount
     useEffect(() => {
@@ -29,48 +46,63 @@ export function useTasks() {
      * @param {Partial<Task>} taskData - Task data (title required)
      * @returns {Task} The created task
      */
-    const addTask = useCallback((taskData) => {
-        const newTask = createTask(taskData);
-        setTasks((prev) => [newTask, ...prev]);
-        return newTask;
-    }, [setTasks]);
+    const addTask = useCallback(async (taskData) => {
+        try {
+            const response = await fetch('/api/tasks', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(taskData)
+            });
+            const newTask = await response.json();
+            const mappedTask = { ...newTask, id: newTask._id };
+            setTasks((prev) => [mappedTask, ...prev]);
+            return mappedTask;
+        } catch (error) {
+            console.error('Error adding task:', error);
+        }
+    }, []);
 
     /**
      * Update an existing task
      * @param {string} id - Task ID
      * @param {Partial<Task>} updates - Fields to update
      */
-    const updateTask = useCallback((id, updates) => {
-        setTasks((prev) =>
-            prev.map((task) =>
-                task.id === id ? { ...task, ...updates } : task
-            )
-        );
-    }, [setTasks]);
+    const updateTask = useCallback(async (id, updates) => {
+        try {
+            const response = await fetch(`/api/tasks/${id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(updates)
+            });
+            const updatedTask = await response.json();
+            const mappedTask = { ...updatedTask, id: updatedTask._id };
+            setTasks((prev) =>
+                prev.map((task) =>
+                    task.id === id ? mappedTask : task
+                )
+            );
+        } catch (error) {
+            console.error('Error updating task:', error);
+        }
+    }, []);
 
     /**
      * Toggle task completion status
      * @param {string} id - Task ID
      */
-    const toggleTask = useCallback((id) => {
-        setTasks((prev) =>
-            prev.map((task) => {
-                if (task.id !== id) return task;
-                const newStatus = task.status === 'completed' ? 'pending' : 'completed';
-                return {
-                    ...task,
-                    status: newStatus,
-                    completedAt: newStatus === 'completed' ? new Date().toISOString() : null,
-                };
-            })
-        );
-    }, [setTasks]);
+    const toggleTask = useCallback(async (id) => {
+        const task = tasks.find(t => t.id === id);
+        if (!task) return;
+
+        const newStatus = task.status === 'completed' ? 'pending' : 'completed';
+        await updateTask(id, { status: newStatus });
+    }, [tasks, updateTask]);
 
     /**
      * Delete a task (with undo capability)
      * @param {string} id - Task ID
      */
-    const deleteTask = useCallback((id) => {
+    const deleteTask = useCallback(async (id) => {
         // Clear any existing undo timeout
         if (undoTimeoutRef.current) {
             clearTimeout(undoTimeoutRef.current);
@@ -80,19 +112,25 @@ export function useTasks() {
         const taskToDelete = tasks.find((t) => t.id === id);
         if (!taskToDelete) return;
 
-        setDeletedTask(taskToDelete);
-        setTasks((prev) => prev.filter((task) => task.id !== id));
+        try {
+            await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
 
-        // Set timeout to clear undo option
-        undoTimeoutRef.current = setTimeout(() => {
-            setDeletedTask(null);
-        }, UNDO_TIMEOUT);
-    }, [tasks, setTasks]);
+            setDeletedTask(taskToDelete);
+            setTasks((prev) => prev.filter((task) => task.id !== id));
+
+            // Set timeout to clear undo option
+            undoTimeoutRef.current = setTimeout(() => {
+                setDeletedTask(null);
+            }, UNDO_TIMEOUT);
+        } catch (error) {
+            console.error('Error deleting task:', error);
+        }
+    }, [tasks]);
 
     /**
      * Undo the last delete
      */
-    const undoDelete = useCallback(() => {
+    const undoDelete = useCallback(async () => {
         if (!deletedTask) return;
 
         // Clear the timeout
@@ -101,10 +139,15 @@ export function useTasks() {
             undoTimeoutRef.current = null;
         }
 
-        // Restore the task
-        setTasks((prev) => [deletedTask, ...prev]);
-        setDeletedTask(null);
-    }, [deletedTask, setTasks]);
+        // Restore the task (re-create in backend)
+        try {
+            const { id, _id, __v, ...taskData } = deletedTask;
+            await addTask(taskData);
+            setDeletedTask(null);
+        } catch (error) {
+            console.error('Error undoing delete:', error);
+        }
+    }, [deletedTask, addTask]);
 
     /**
      * Dismiss the undo notification without restoring
