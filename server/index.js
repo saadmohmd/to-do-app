@@ -23,7 +23,11 @@ mongoose.connect(MONGODB_URI)
 
 // Status check for deployment verification
 app.get('/api/status', (req, res) => {
-    res.json({ status: 'ok', version: '1.0.3', timestamp: new Date() });
+    res.json({ status: 'ok', version: '1.0.4', timestamp: new Date() });
+});
+
+app.get('/api/health', (req, res) => {
+    res.json({ status: 'live', version: '1.0.4' });
 });
 
 // Delete all tasks (Keep this above /api/tasks/:id to avoid parameter conflicts)
@@ -43,6 +47,7 @@ app.post('/api/tasks/clear-all', async (req, res) => {
 app.get('/api/tasks', async (req, res) => {
     try {
         const tasks = await Task.find().sort({ createdAt: -1 });
+        res.set('X-Backend-Version', '1.0.4');
         res.json(tasks);
     } catch (err) {
         res.status(500).json({ message: err.message });
