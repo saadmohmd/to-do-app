@@ -70,20 +70,12 @@ app.patch('/api/tasks/:id', async (req, res) => {
     }
 });
 
-// Ping route for version check
-app.get('/api/ping', (req, res) => {
-    res.json({ status: 'ok', version: '1.0.2', message: 'Clear All with unique path' });
-});
-
 // Delete all tasks
 app.post('/api/tasks/clear-all', async (req, res) => {
     try {
-        console.log('Clearing all tasks...');
-        const result = await Task.deleteMany({});
-        console.log(`Deleted ${result.deletedCount} tasks.`);
-        res.json({ message: 'All tasks deleted', count: result.deletedCount });
+        await Task.deleteMany({});
+        res.json({ message: 'All tasks deleted' });
     } catch (err) {
-        console.error('Error in clear-all:', err);
         res.status(500).json({ message: err.message });
     }
 });
@@ -102,5 +94,5 @@ app.delete('/api/tasks/:id', async (req, res) => {
 });
 
 app.listen(PORT, () => {
-    console.log(`Server v1.0.1 (Clear All implemented) running on port ${PORT}`);
+    console.log(`Server is running on port ${PORT}`);
 });
