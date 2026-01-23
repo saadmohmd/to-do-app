@@ -7,7 +7,8 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': {
-        target: 'http://localhost:5000',
+        // Change this from localhost to your Render URL
+        target: 'https://to-do-app-gu2y.onrender.com',
         changeOrigin: true,
       },
     },
