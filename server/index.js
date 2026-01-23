@@ -83,6 +83,16 @@ app.delete('/api/tasks/:id', async (req, res) => {
     }
 });
 
+// Delete all tasks
+app.delete('/api/tasks', async (req, res) => {
+    try {
+        await Task.deleteMany({});
+        res.json({ message: 'All tasks deleted' });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
 app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
 });

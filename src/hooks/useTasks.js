@@ -177,6 +177,20 @@ export function useTasks() {
         return tasks.find((t) => t.id === id);
     }, [tasks]);
 
+    /**
+     * Delete all tasks
+     */
+    const clearTasks = useCallback(async () => {
+        if (!window.confirm('Are you sure you want to clear all tasks?')) return;
+
+        try {
+            await fetch(`${API_URL}/tasks`, { method: 'DELETE' });
+            setTasks([]);
+        } catch (error) {
+            console.error('Error clearing tasks:', error);
+        }
+    }, []);
+
     return {
         tasks,
         deletedTask,
@@ -187,6 +201,7 @@ export function useTasks() {
         undoDelete,
         dismissUndo,
         getTask,
+        clearTasks,
     };
 }
 

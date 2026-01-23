@@ -44,6 +44,7 @@ function App() {
     deleteTask,
     undoDelete,
     dismissUndo,
+    clearTasks,
   } = useTasks();
 
   // Derived data
@@ -135,14 +136,21 @@ function App() {
             ☰
           </button>
           <h2 className="main__title">{VIEW_TITLES[currentView]}</h2>
-          <div className="main__header-spacer" />
+          <button className="main__clear-btn" onClick={clearTasks}>
+            Clear All
+          </button>
         </header>
 
         <div className="main__content">
           {/* Desktop title */}
-          <h2 className="main__title main__title--desktop">
-            {VIEW_TITLES[currentView]}
-          </h2>
+          <div className="main__title-wrapper">
+            <h2 className="main__title main__title--desktop">
+              {VIEW_TITLES[currentView]}
+            </h2>
+            <button className="main__clear-btn main__clear-btn--desktop" onClick={clearTasks}>
+              Clear All
+            </button>
+          </div>
 
           {/* Task input - only show for non-completed views */}
           {currentView !== 'completed' && (

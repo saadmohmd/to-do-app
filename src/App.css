@@ -123,3 +123,35 @@
     margin-left: 0;
   }
 }
+
+/* Clear All Button Styles */
+.main__title-wrapper {
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-6);
+}
+
+.main__clear-btn {
+  background: none;
+  border: 1px solid var(--border);
+  color: #ef4444;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  height: fit-content;
+}
+
+.main__clear-btn:hover {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}
+
+@media (min-width: 768px) {
+  .main__title-wrapper {
+    display: flex;
+  }
+}
