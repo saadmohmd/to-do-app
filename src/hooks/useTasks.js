@@ -5,6 +5,7 @@ import { createTask } from '../utils/taskUtils';
 
 const STORAGE_KEY = 'todo-app-tasks';
 const UNDO_TIMEOUT = 5000; // 5 seconds for undo
+const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 /**
  * Custom hook for task management with backend persistence and undo
@@ -29,7 +30,7 @@ export function useTasks() {
 
     const fetchTasks = async () => {
         try {
-            const response = await fetch('/api/tasks');
+            const response = await fetch(`${API_URL}/tasks`);
             const data = await response.json();
             // Map MongoDB _id to id for frontend compatibility
             const mappedTasks = data.map(task => ({ ...task, id: task._id }));
@@ -55,7 +56,7 @@ export function useTasks() {
      */
     const addTask = useCallback(async (taskData) => {
         try {
-            const response = await fetch('/api/tasks', {
+            const response = await fetch(`${API_URL}/tasks`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(taskData)
@@ -76,7 +77,7 @@ export function useTasks() {
      */
     const updateTask = useCallback(async (id, updates) => {
         try {
-            const response = await fetch(`/api/tasks/${id}`, {
+            const response = await fetch(`${API_URL}/tasks/${id}`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(updates)
@@ -120,7 +121,7 @@ export function useTasks() {
         if (!taskToDelete) return;
 
         try {
-            await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+            await fetch(`${API_URL}/tasks/${id}`, { method: 'DELETE' });
 
             setDeletedTask(taskToDelete);
             setTasks((prev) => prev.filter((task) => task.id !== id));
